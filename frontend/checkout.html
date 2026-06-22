@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Checkout</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Poppins,sans-serif;
+}
+
+body{
+background:#0f172a;
+color:white;
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+padding:20px;
+}
+
+.checkout-card{
+width:500px;
+background:#1e293b;
+padding:30px;
+border-radius:20px;
+box-shadow:0 0 20px rgba(0,0,0,0.3);
+}
+
+.checkout-card h1{
+text-align:center;
+margin-bottom:20px;
+}
+
+.checkout-card input,
+.checkout-card textarea{
+width:100%;
+padding:12px;
+margin-bottom:15px;
+border:none;
+border-radius:10px;
+outline:none;
+}
+
+.checkout-card button{
+width:100%;
+padding:12px;
+border:none;
+border-radius:10px;
+background:#22c55e;
+color:white;
+font-size:16px;
+cursor:pointer;
+}
+
+.checkout-card button:hover{
+background:#16a34a;
+}
+
+.total{
+font-size:22px;
+font-weight:bold;
+text-align:center;
+margin-bottom:20px;
+color:#22c55e;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="checkout-card">
+
+<h1>Checkout</h1>
+
+<div class="total">
+Total Amount: ₹<span id="totalAmount">0</span>
+</div>
+
+<input
+type="text"
+id="fullName"
+placeholder="Full Name">
+
+<input
+type="text"
+id="phone"
+placeholder="Phone Number">
+
+<textarea
+id="address"
+rows="4"
+placeholder="Delivery Address">
+</textarea>
+
+<button onclick="placeOrder()">
+Place Order
+</button>
+
+</div>
+
+<script>
+
+if(
+localStorage.getItem("loggedIn")
+!== "true"
+){
+window.location.href =
+"login.html";
+}
+
+const total =
+localStorage.getItem("cartTotal") || 0;
+
+document.getElementById(
+"totalAmount"
+).innerText =
+total;
+
+async function placeOrder(){
+
+const fullName =
+document.getElementById("fullName").value;
+
+const phone =
+document.getElementById("phone").value;
+
+const address =
+document.getElementById("address").value;
+
+if(
+fullName === "" ||
+phone === "" ||
+address === ""
+){
+alert("Please fill all fields");
+return;
+}
+
+const userId =
+localStorage.getItem("userId");
+
+const response =
+await fetch(
+"http://localhost:5000/place-order",
+{
+method:"POST",
+headers:{
+"Content-Type":"application/json"
+},
+body:JSON.stringify({
+user_id:userId,
+total:total
+})
+}
+);
+
+const data =
+await response.json();
+
+alert(data.message);
+
+if(data.success){
+
+localStorage.removeItem(
+"cartTotal"
+);
+
+window.location.href =
+"orders.html";
+
+}
+
+}
+
+</script>
+
+</body>
+</html>

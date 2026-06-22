@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>My Orders</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Poppins,sans-serif;
+}
+
+body{
+background:#0f172a;
+color:white;
+padding:20px;
+}
+
+.navbar{
+display:flex;
+justify-content:space-between;
+align-items:center;
+background:#1e293b;
+padding:15px;
+border-radius:12px;
+margin-bottom:25px;
+}
+
+.navbar h1{
+color:#06b6d4;
+}
+
+.navbar a{
+text-decoration:none;
+}
+
+.navbar button{
+padding:10px 15px;
+border:none;
+border-radius:10px;
+background:#06b6d4;
+color:white;
+cursor:pointer;
+}
+
+.orders-container{
+display:grid;
+gap:20px;
+}
+
+.order-card{
+background:#1e293b;
+padding:20px;
+border-radius:15px;
+}
+
+.order-card h2{
+margin-bottom:10px;
+color:#22c55e;
+}
+
+.order-card p{
+margin-bottom:8px;
+}
+
+.empty{
+text-align:center;
+font-size:20px;
+margin-top:50px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="navbar">
+
+<h1>My Orders</h1>
+
+<a href="products.html">
+<button>
+Continue Shopping
+</button>
+</a>
+
+</div>
+
+<div id="ordersList" class="orders-container">
+</div>
+
+<script>
+
+if(
+localStorage.getItem("loggedIn")
+!== "true"
+){
+window.location.href =
+"login.html";
+}
+
+async function loadOrders(){
+
+const userId =
+localStorage.getItem("userId");
+
+const response =
+await fetch(
+`http://localhost:5000/orders/${userId}`
+);
+
+const data =
+await response.json();
+
+let output = "";
+
+if(data.length === 0){
+
+output =
+`
+<div class="empty">
+No Orders Found
+</div>
+`;
+
+}
+else{
+
+data.forEach(order=>{
+
+output += `
+
+<div class="order-card">
+
+<h2>
+Order #${order.id}
+</h2>
+
+<p>
+Total Amount:
+₹${order.total}
+</p>
+
+<p>
+Order Date:
+${new Date(order.order_date)
+.toLocaleString()}
+</p>
+
+<p>
+Status:
+Completed
+</p>
+
+</div>
+
+`;
+
+});
+
+}
+
+document.getElementById(
+"ordersList"
+).innerHTML =
+output;
+
+}
+
+loadOrders();
+
+</script>
+
+</body>
+</html>

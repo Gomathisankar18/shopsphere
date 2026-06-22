@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>My Cart</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Poppins,sans-serif;
+}
+
+body{
+background:#0f172a;
+color:white;
+padding:20px;
+}
+
+.navbar{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:30px;
+padding:15px;
+background:#1e293b;
+border-radius:12px;
+}
+
+.navbar h1{
+color:#06b6d4;
+}
+
+.navbar a{
+text-decoration:none;
+}
+
+.navbar button{
+padding:10px 15px;
+border:none;
+background:#06b6d4;
+color:white;
+border-radius:10px;
+cursor:pointer;
+}
+
+.cart-container{
+display:grid;
+gap:20px;
+}
+
+.card{
+background:#1e293b;
+padding:20px;
+border-radius:15px;
+}
+
+.card h2{
+margin-bottom:10px;
+}
+
+.card p{
+margin-bottom:8px;
+}
+
+.remove-btn{
+background:#ef4444;
+margin-top:10px;
+}
+
+.summary{
+margin-top:30px;
+background:#1e293b;
+padding:20px;
+border-radius:15px;
+}
+
+.summary h2{
+margin-bottom:15px;
+}
+
+.checkout-btn{
+width:100%;
+padding:12px;
+background:#22c55e;
+color:white;
+border:none;
+border-radius:10px;
+cursor:pointer;
+font-size:16px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="navbar">
+
+<h1>My Cart</h1>
+
+<a href="products.html">
+<button>
+Continue Shopping
+</button>
+</a>
+
+</div>
+
+<div
+class="cart-container"
+id="cartList">
+</div>
+
+<div class="summary">
+
+<h2>
+Total:
+₹<span id="totalAmount">0</span>
+</h2>
+
+<button
+class="checkout-btn"
+onclick="goToCheckout()">
+Proceed To Checkout </button>
+
+</div>
+
+<script>
+
+if(
+localStorage.getItem("loggedIn")
+!== "true"
+){
+window.location.href =
+"login.html";
+}
+
+let total = 0;
+
+async function loadCart(){
+
+const userId =
+localStorage.getItem("userId");
+
+const response =
+await fetch(
+`http://localhost:5000/cart/${userId}`
+);
+
+const data =
+await response.json();
+
+let output = "";
+
+total = 0;
+
+data.forEach(item=>{
+
+total +=
+Number(item.price) *
+Number(item.quantity);
+
+output += `
+
+<div class="card">
+
+<h2>${item.name}</h2>
+
+<p>Price: ₹${item.price}</p>
+
+<p>Quantity: ${item.quantity}</p>
+
+<button
+class="remove-btn"
+onclick="removeItem(${item.id})">
+Remove
+</button>
+
+</div>
+
+`;
+
+});
+
+document.getElementById(
+"cartList"
+).innerHTML =
+output;
+
+document.getElementById(
+"totalAmount"
+).innerText =
+total;
+
+}
+
+async function removeItem(id){
+
+const response =
+await fetch(
+`http://localhost:5000/remove-cart/${id}`
+);
+
+const data =
+await response.json();
+
+alert(data.message);
+
+loadCart();
+
+}
+
+function goToCheckout(){
+
+localStorage.setItem(
+"cartTotal",
+total
+);
+
+window.location.href =
+"checkout.html";
+
+}
+
+loadCart();
+
+</script>
+
+</body>
+</html>

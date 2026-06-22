@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>ShopSphere Register</title>
+
+<link rel="stylesheet" href="style.css">
+
+<style>
+
+body{
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+background:#0f172a;
+font-family:Poppins,sans-serif;
+}
+
+.register-card{
+width:400px;
+padding:30px;
+background:#1e293b;
+border-radius:20px;
+box-shadow:0 0 20px rgba(0,0,0,0.3);
+color:white;
+}
+
+.register-card h1{
+text-align:center;
+margin-bottom:20px;
+}
+
+.register-card input{
+width:100%;
+padding:12px;
+margin-bottom:15px;
+border:none;
+border-radius:10px;
+outline:none;
+}
+
+.register-card button{
+width:100%;
+padding:12px;
+border:none;
+border-radius:10px;
+background:#06b6d4;
+color:white;
+font-size:16px;
+cursor:pointer;
+}
+
+.register-card button:hover{
+background:#0891b2;
+}
+
+.message{
+text-align:center;
+margin-top:15px;
+font-weight:bold;
+}
+
+.login-link{
+text-align:center;
+margin-top:20px;
+}
+
+.login-link a{
+color:#06b6d4;
+text-decoration:none;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="register-card">
+
+<h1>Create Account</h1>
+
+<input
+type="text"
+id="name"
+placeholder="Enter Name">
+
+<input
+type="email"
+id="email"
+placeholder="Enter Email">
+
+<input
+type="password"
+id="password"
+placeholder="Enter Password">
+
+<button onclick="registerUser()">
+Register
+</button>
+
+<div
+class="message"
+id="message">
+</div>
+
+<div class="login-link">
+Already have an account?
+<a href="login.html">
+Login
+</a>
+</div>
+
+</div>
+
+<script>
+
+async function registerUser(){
+
+const name =
+document.getElementById("name").value;
+
+const email =
+document.getElementById("email").value;
+
+const password =
+document.getElementById("password").value;
+
+if(
+name === "" ||
+email === "" ||
+password === ""
+){
+document.getElementById(
+"message"
+).innerHTML =
+"Please fill all fields";
+return;
+}
+
+try{
+
+const response =
+await fetch(
+"http://localhost:5000/register",
+{
+method:"POST",
+headers:{
+"Content-Type":"application/json"
+},
+body:JSON.stringify({
+name,
+email,
+password
+})
+}
+);
+
+const data =
+await response.json();
+
+document.getElementById(
+"message"
+).innerHTML =
+data.message;
+
+if(data.success){
+
+setTimeout(()=>{
+
+window.location.href =
+"login.html";
+
+},1500);
+
+}
+
+}
+catch(error){
+
+document.getElementById(
+"message"
+).innerHTML =
+"Server Error";
+
+}
+
+}
+
+</script>
+
+</body>
+</html>

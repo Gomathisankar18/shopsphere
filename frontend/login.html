@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>ShopSphere Login</title>
+
+<link rel="stylesheet" href="style.css">
+
+<style>
+
+body{
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+background:#0f172a;
+font-family:Poppins,sans-serif;
+}
+
+.login-card{
+width:400px;
+padding:30px;
+background:#1e293b;
+border-radius:20px;
+box-shadow:0 0 20px rgba(0,0,0,0.3);
+color:white;
+}
+
+.login-card h1{
+text-align:center;
+margin-bottom:20px;
+}
+
+.login-card input{
+width:100%;
+padding:12px;
+margin-bottom:15px;
+border:none;
+border-radius:10px;
+outline:none;
+}
+
+.login-card button{
+width:100%;
+padding:12px;
+border:none;
+border-radius:10px;
+background:#06b6d4;
+color:white;
+font-size:16px;
+cursor:pointer;
+}
+
+.login-card button:hover{
+background:#0891b2;
+}
+
+.message{
+text-align:center;
+margin-top:15px;
+font-weight:bold;
+}
+
+.register-link{
+text-align:center;
+margin-top:20px;
+}
+
+.register-link a{
+color:#06b6d4;
+text-decoration:none;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="login-card">
+
+<h1>Login</h1>
+
+<input
+type="email"
+id="email"
+placeholder="Enter Email">
+
+<input
+type="password"
+id="password"
+placeholder="Enter Password">
+
+<button onclick="loginUser()">
+Login
+</button>
+
+<div
+class="message"
+id="message">
+</div>
+
+<div class="register-link">
+Don't have an account?
+<a href="register.html">
+Register
+</a>
+</div>
+
+</div>
+
+<script>
+
+async function loginUser(){
+
+const email =
+document.getElementById("email").value;
+
+const password =
+document.getElementById("password").value;
+
+if(
+email === "" ||
+password === ""
+){
+document.getElementById(
+"message"
+).innerHTML =
+"Please fill all fields";
+return;
+}
+
+try{
+
+const response =
+await fetch(
+"http://localhost:5000/login",
+{
+method:"POST",
+headers:{
+"Content-Type":"application/json"
+},
+body:JSON.stringify({
+email,
+password
+})
+}
+);
+
+const data =
+await response.json();
+
+document.getElementById(
+"message"
+).innerHTML =
+data.message;
+
+if(data.success){
+
+localStorage.setItem(
+"userId",
+data.userId
+);
+
+localStorage.setItem(
+"loggedIn",
+"true"
+);
+
+setTimeout(()=>{
+
+window.location.href =
+"products.html";
+
+},1000);
+
+}
+
+}
+catch(error){
+
+document.getElementById(
+"message"
+).innerHTML =
+"Server Error";
+
+}
+
+}
+
+</script>
+
+</body>
+</html>
